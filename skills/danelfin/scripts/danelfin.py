@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 
 BASE_URL = os.environ.get("DANELFIN_API_BASE_URL", "https://apirest.danelfin.com")
-KEY_URL = "https://danelfin.com/pricing/api/annual"
+KEY_URL = "https://danelfin.com/pricing/api"
 
 
 def fail(msg):
@@ -23,7 +23,8 @@ def fail(msg):
 def get(path, **params):
     key = os.environ.get("DANELFIN_API_KEY")
     if not key:
-        fail(f"DANELFIN_API_KEY is not set. Get a free key (500 calls/month) at {KEY_URL}")
+        fail("This skill needs a Danelfin API plan and DANELFIN_API_KEY is not set. "
+             f"Get your API key at {KEY_URL}, then run: export DANELFIN_API_KEY=your_key")
     query = urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
     req = urllib.request.Request(
         f"{BASE_URL}{path}?{query}",
@@ -35,12 +36,13 @@ def get(path, **params):
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")[:300]
         if e.code in (401, 403):
-            fail(f"API key rejected ({e.code}): {body}. Get or check your key at {KEY_URL}")
+            fail(f"Danelfin rejected the API key ({e.code}): {body}. Check it, or get an active API plan at {KEY_URL}")
         if e.code == 404:
             return {}  # /ranking answers 404 for an unknown ticker or an empty page
         if e.code == 429:
-            fail("Rate limit hit, retry in a few seconds." if "Too Many Requests" in body
-                 else "Monthly quota exhausted. Upgrade at https://danelfin.com/pricing/api")
+            fail("Per-minute limit of your API plan hit, retry in a few seconds. Higher plans allow up to 180 "
+                 f"calls a minute: {KEY_URL}" if "Too Many Requests" in body
+                 else f"Monthly quota of your API plan used up. Higher plans allow up to 50,000 calls a month: {KEY_URL}")
         fail(f"Danelfin API error {e.code}: {body}")
     except urllib.error.URLError as e:
         fail(f"Could not reach the Danelfin API: {e.reason}")

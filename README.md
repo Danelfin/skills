@@ -8,11 +8,20 @@ Agent skills that let AI coding agents (Claude Code, Cursor, Codex, Gemini CLI a
 npx skills add Danelfin/skills
 ```
 
-Then set your API key. The free plan includes 500 calls a month:
+The skill needs a **Danelfin API key**. Get yours at **[danelfin.com/pricing/api](https://danelfin.com/pricing/api)** and set it:
 
 ```bash
-export DANELFIN_API_KEY=your_key   # get one at https://danelfin.com/pricing/api/annual
+export DANELFIN_API_KEY=your_key
 ```
+
+| Plan | Calls / month | Calls / minute |
+|---|---|---|
+| API Free | 500 | 10 |
+| API Basic | 2,500 | 60 |
+| API Expert | 10,000 | 120 |
+| API Max | 50,000 | 180 |
+
+Free is enough to try the skill. For screens, watchlists and score history, pick Basic or higher.
 
 Requires Python 3 (standard library only).
 
